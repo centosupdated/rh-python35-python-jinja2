@@ -6,13 +6,23 @@
 %global with_docs 1
 
 Name:		%{?scl_prefix}python-jinja2
-Version:	2.8
+Version:	2.8.1
 Release:	2%{?dist}
 Summary:	General purpose template engine
 Group:		Development/Languages
 License:	BSD
 URL:		http://jinja.pocoo.org/
-Source0:	http://pypi.python.org/packages/source/J/Jinja2/Jinja2-%{version}.tar.gz
+Source0:	https://pypi.python.org/packages/source/J/Jinja2/Jinja2-%{version}.tar.gz
+
+# Fix CVE-2019-10906
+# Prevent str.format_map from allowing a sandbox escape.
+# Resolves: https://bugzilla.redhat.com/show_bug.cgi?id=1701302
+Patch0: fix-CVE-2019-10906.patch
+
+# Fixed a runtime error in the sandbox when attributes of async generators
+# were accessed.
+Patch1: sandbox-runtime-error-fix.patch
+
 BuildRoot:	%{_tmppath}/%{pkg_name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildArch:	noarch
 BuildRequires:	%{?scl_prefix}python-devel
@@ -36,6 +46,9 @@ environments.
 
 %prep
 %setup -q -n Jinja2-%{version}
+
+%patch0 -p1
+%patch1 -p1
 
 # cleanup
 find . -name '*.pyo' -o -name '*.pyc' -delete
@@ -86,6 +99,15 @@ rm -rf %{buildroot}
 %exclude %{python3_sitelib}/jinja2/_debugsupport.c
 
 %changelog
+* Tue May 14 2019 Charalampos Stratakis <cstratak@redhat.com> - 2.8.1-2
+- Fixed a runtime error in the sandbox
+Resolves: rhbz#1701302
+
+* Mon May 06 2019 Charalampos Stratakis <cstratak@redhat.com> - 2.8.1-1
+- Update to 2.8.1
+- Fix CVE-2019-10906
+Resolves: rhbz#1701302
+
 * Sat Feb 13 2016 Robert Kuska <rkuska@redhat.com> - 2.8-2
 - Build with docs
 
